@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mysql:8.0.44
+    container_name: mysql-8.0.44
+    environment:
+      MYSQL_ROOT_PASSWORD: "1234546"
+      MYSQL_ROOT_HOST: "%"
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_general_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./mysql-data:/var/lib/mysql           # persistência no repositório
+      - ./db/init:/docker-entrypoint-initdb.d:ro  # scripts de inicialização (RO)
+    restart: unless-stopped
+    command: [
+      "--character-set-server=utf8mb4",
+      "--collation-server=utf8mb4_general_ci",
+      "--default-authentication-plugin=mysql_native_password"
+    ]
+
+  report:
+    build:
+      context: .
+      dockerfile: Dockerfile.report
+    container_name: report-designer
+    volumes:
+      - ./report-designer:/opt/report-designer
+      - ./relatorios:/root/relatorios
+    ports:
+      - "5901:5900"   # VNC (host:5901 -> container:5900)
+      - "6081:6080"   # noVNC web client (host:6081 -> container:6080)
+    environment:
+      - VNC_NOPASS=true   # <-- define sem senha
+      # - VNC_PASSWORD=senhavnc   # opcional se quiser usar senha quando VNC_NOPASS != true
+      - JAVA_OPTS=-Xmx1024m
+    depends_on:
+      - db
+    extra_hosts:
+      - "localhost:172.18.0.2"  # IP do container MySQL
+    restart: unless-stopped

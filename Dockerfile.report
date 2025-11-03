@@ -1,0 +1,23 @@
+# Dockerfile.report
+FROM openjdk:8-jre
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PATH="/usr/local/openjdk-8/bin:${PATH}"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    xvfb fluxbox x11vnc python3-pip git wget supervisor net-tools procps ca-certificates \
+    libgtk-3-0 libgconf-2-4 libnss3 libasound2 libxss1 libxtst6 libxrender1 libxrandr2 \
+ && pip3 install websockify \
+ && git clone https://github.com/novnc/noVNC.git /opt/noVNC \
+ && mkdir -p /opt/report-designer /var/log/supervisor /var/run \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY entrypoint.sh /entrypoint.sh
+COPY start_x11vnc.sh /usr/local/bin/start_x11vnc.sh
+RUN chmod +x /entrypoint.sh /usr/local/bin/start_x11vnc.sh
+
+EXPOSE 5900 6080
+
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["supervisord","-c","/etc/supervisor/conf.d/supervisord.conf"]

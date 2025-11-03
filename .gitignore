@@ -1,0 +1,7 @@
+# Ignorar dados do MySQL
+/mysql-data
+
+# Ignorar arquivos temporários do Pentaho Report Designer
+report-designer/.metadata/
+report-designer/*.lock
+report-designer/.recycle/
